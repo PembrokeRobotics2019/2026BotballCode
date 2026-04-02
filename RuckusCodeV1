@@ -1,0 +1,59 @@
+#include <kipr/wombat.h>
+void drive(int power, int time);
+void slowServo(int port, int pos, int time);
+void wait(int t);
+int incr = 0;
+int currPos = 0;
+int main()
+{
+    printf("Hello World\n");
+    enable_servos();
+    set_servo_position(0,600);
+    drive(100,1500);
+    wait(1000);
+    slowServo(0,300, 4000);
+    drive(-100,2000);
+    
+    
+    return 0;
+}
+void drive(int power, int time)
+{
+    motor(0,power);
+    motor(1,power);
+    motor(2,power);
+    motor(3,power);
+    msleep(time);
+}
+void slowServo(int port, int pos, int time)
+{
+    currPos = get_servo_position(port);
+    if(pos < currPos)
+    {
+        incr = (currPos-pos)/20;
+    for(int x = 0; x < 20; x++)
+    {
+        currPos = get_servo_position(port);
+        set_servo_position(port, (currPos -= incr));
+        msleep(time/20);
+    }
+    }
+    else
+    {
+        incr = (currPos-pos)/20;
+        for(int x = 0; x < 20; x++)
+    {
+        currPos = get_servo_position(port);
+        set_servo_position(port, (currPos += incr));
+        msleep(time/20);
+    }
+    }
+}
+void wait(int t)
+{
+    motor(0,0);
+    motor(1,0);
+    motor(2,0);
+    motor(3,0);
+    msleep(t);
+}
